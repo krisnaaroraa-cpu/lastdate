@@ -12,6 +12,7 @@
   .grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
   @media (max-width:880px){.grid{grid-template-columns:1fr}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .hint{text-transform:none;letter-spacing:0;font-weight:400;opacity:.75}
   label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
   input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:15px;background:#fff;color:var(--ink)}
