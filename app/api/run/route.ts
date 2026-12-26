@@ -4,7 +4,6 @@ import { extractClause } from '../../../lib/extract';
 import { verifyQuote, computeDeadline } from '../../../lib/verify';
 
 export const maxDuration = 60;
-export const dynamic = 'force-dynamic';
 
 type Ev = Record<string, unknown>;
 
