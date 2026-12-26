@@ -45,7 +45,7 @@ export default function Page() {
         <main className="card">
           <div className="row">
             <div><label>Shop</label><input value={shop} onChange={(e) => setShop(e.target.value)} /></div>
-            <div><label>Delivered <span className="hint">DD/MM/YYYY</span></label><input type="date" lang="en-IN" value={delivery} onChange={(e) => setDelivery(e.target.value)} /></div>
+            <div><label>Delivered</label><input type="date" lang="en-IN" value={delivery} onChange={(e) => setDelivery(e.target.value)} /><div className="hint">{delivery ? `counts as ${fmt(delivery)}` : 'pick the delivery date'}</div></div>
           </div>
           <div style={{ marginBottom: 16 }}><label>What did you buy</label><input value={product} onChange={(e) => setProduct(e.target.value)} /></div>
           <button className="primary" onClick={run} disabled={busy}>{busy ? 'Working…' : 'Find my last return date'}</button>
