@@ -74,7 +74,22 @@ export async function extractClause(pageText: string, shop: string, product: str
     body: JSON.stringify(body),
     cache: 'no-store',
   });
-  if (!r.ok) throw new Error(`model error ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) {
+    const body = await r.text();
+    if (r.status === 429 || r.status >= 500) {
+      await new Promise((res) => setTimeout(res, 2500));
+      const r2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store',
+      });
+      if (r2.ok) {
+        const j2 = await r2.json();
+        const t2 = j2?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
+        return JSON.parse(t2) as Extraction;
+      }
+      throw new Error(`model error ${r2.status}: ${(await r2.text()).slice(0, 160)}`);
+    }
+    throw new Error(`model error ${r.status}: ${body.slice(0, 160)}`);
+  }
   const j = await r.json();
   const txt = j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || '').join('') || '';
   return JSON.parse(txt) as Extraction;

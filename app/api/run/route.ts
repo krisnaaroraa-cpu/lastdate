@@ -31,6 +31,7 @@ export async function POST(req: Request) {
         }
 
         let extraction = null as Awaited<ReturnType<typeof extractClause>> | null;
+        let modelError: string | null = null;
         let page = null as Awaited<ReturnType<typeof fetchPage>> | null;
         let verified = { verified: false, offset: -1, context: '' };
 
@@ -47,7 +48,8 @@ export async function POST(req: Request) {
           try {
             extraction = await extractClause(f.text, String(shop), String(product));
           } catch (e) {
-            send({ step: 'extract_clause', tool: 'extract_clause', detail: `model failed: ${(e as Error).message}` });
+            modelError = (e as Error).message;
+            send({ step: 'extract_clause', tool: 'extract_clause', detail: `model failed: ${modelError}` });
             break;
           }
           send({
@@ -73,6 +75,11 @@ export async function POST(req: Request) {
             }
             if (verified.verified) break;
           }
+        }
+
+        if (modelError && (!extraction || extraction.evidence_class === 'none')) {
+          send({ step: 'done', result: { status: 'error', shop, reason: 'the model could not be reached right now', detail: modelError.slice(0, 200) } });
+          return controller.close();
         }
 
         if (!page || !extraction || extraction.evidence_class === 'none' || !verified.verified) {
