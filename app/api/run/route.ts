@@ -59,6 +59,18 @@ export async function POST(req: Request) {
           if (extraction.evidence_class !== 'none' && extraction.quote) {
             verified = verifyQuote(f.text, extraction.quote);
             send({ step: 'verify_quote', tool: 'verify_quote', detail: verified.verified ? `exact match at offset ${verified.offset}` : 'NO MATCH', ok: verified.verified });
+            if (!verified.verified) {
+              try {
+                const retry = await extractClause(
+                  f.text, String(shop), String(product),
+                  `Your previous quote was NOT found on the page: "${(extraction.quote || '').slice(0, 200)}". Copy a continuous span exactly as it appears, or return evidence_class "none".`
+                );
+                const v2 = retry.quote ? verifyQuote(f.text, retry.quote) : { verified: false, offset: -1, context: '' };
+                send({ step: 'verify_quote', tool: 'verify_quote', detail: v2.verified ? `retry matched at offset ${v2.offset}` : 'retry did not match either', ok: v2.verified });
+                extraction = retry;
+                if (v2.verified) { verified = v2; break; }
+              } catch {}
+            }
             if (verified.verified) break;
           }
         }

@@ -50,7 +50,7 @@ Return JSON only.
 7. NO GUESSING. If the page does not state the window for this product, evidence_class is "none".
 8. CAVEATS. Copy conditions that limit the window: exclusions, "check the product page", seller exceptions, category notes.`;
 
-export async function extractClause(pageText: string, shop: string, product: string): Promise<Extraction> {
+export async function extractClause(pageText: string, shop: string, product: string, retryHint?: string): Promise<Extraction> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY is not configured');
   const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
@@ -59,7 +59,7 @@ export async function extractClause(pageText: string, shop: string, product: str
     contents: [
       {
         role: 'user',
-        parts: [{ text: `SHOP: ${shop}\nPRODUCT: ${product}\n\nPAGE TEXT:\n${pageText.slice(0, 60000)}` }],
+        parts: [{ text: `SHOP: ${shop}\nPRODUCT: ${product}\n${retryHint ? '\nNOTE: ' + retryHint + '\n' : ''}\nPAGE TEXT:\n${pageText.slice(0, 60000)}` }],
       },
     ],
     generationConfig: {
