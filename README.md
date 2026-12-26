@@ -4,6 +4,8 @@
 
 Live: https://lastdate.netlify.app
 
+Demo video (2:03): https://lastdate.netlify.app/demo.mp4
+
 You give LastDate a shop, an item and the day it was delivered. It finds that shop's own return or exchange policy, pulls the exact clause that sets the window, checks the quote word for word against the page it just fetched, and works out the last date you can act. When it cannot find or verify a clause it says so and asks, and it never prints a date it cannot point at evidence for.
 
 Built by an AI agent inside the 30-hour build window of the Cosmicraft Labs AI Agent Hackathon 2026 (26-27 December 2026). Every commit in this repository is dated inside that window; the history is real.
