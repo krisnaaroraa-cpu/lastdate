@@ -101,20 +101,24 @@ export async function POST(req: Request) {
           return controller.close();
         }
 
-        const days = extraction.window_days;
-        const isRange = days === null && extraction.window_min_days !== null && extraction.window_max_days !== null;
+        const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+        const days = num(extraction.window_days);
+        const minDays = num(extraction.window_min_days);
+        const maxDays = num(extraction.window_max_days);
+        const isRange = days === null && minDays !== null && maxDays !== null;
         if (days === null && !isRange) {
           send({ step: 'done', result: { status: 'cannot_verify', shop, failure_class: 'no_window_in_text', tried: page.url } });
           return controller.close();
         }
         if (!delivery) {
-          send({ step: 'done', result: { status: 'needs_delivery_date', shop, window: days ?? [extraction.window_min_days, extraction.window_max_days] } });
+          const windowLabel = days !== null ? String(days) : `${minDays}-${maxDays}`;
+          send({ step: 'done', result: { status: 'needs_delivery_date', shop, window: windowLabel } });
           return controller.close();
         }
 
         if (isRange) {
-          const a = computeDeadline(String(delivery), extraction.window_min_days!);
-          const b = computeDeadline(String(delivery), extraction.window_max_days!);
+          const a = computeDeadline(String(delivery), minDays!);
+          const b = computeDeadline(String(delivery), maxDays!);
           send({ step: 'compute_deadline', tool: 'compute_deadline', detail: `${a?.lastDate} .. ${b?.lastDate}` });
           send({
             step: 'done',
@@ -125,7 +129,7 @@ export async function POST(req: Request) {
               earliest: a?.lastDate,
               latest: b?.lastDate,
               actBy: a?.lastDate,
-              arithmetic: `delivered ${delivery} + ${extraction.window_min_days} days = ${a?.lastDate} · + ${extraction.window_max_days} days = ${b?.lastDate} · the page states a range`,
+              arithmetic: `delivered ${delivery} + ${minDays} days = ${a?.lastDate} · + ${maxDays} days = ${b?.lastDate} · the page states a range`,
               evidence: { class: extraction.evidence_class, quote: extraction.quote, row: extraction.row },
               source: { url: page.url, tier: page.tier, fetchedAt: page.fetchedAt, archiveUrl: page.archiveUrl },
               caveats: extraction.caveats,

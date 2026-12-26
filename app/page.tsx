@@ -79,7 +79,7 @@ export default function Page() {
           </>)}
 
           {result?.status === 'needs_delivery_date' && (<div className="fail">
-            <strong>I found the window ({JSON.stringify(result.window)} days), but not the delivery date.</strong>
+            <strong>I found the window ({result.window} days), but not the delivery date.</strong>
             <div className="src">Add the delivery date above and run it again.</div>
           </div>)}
 
