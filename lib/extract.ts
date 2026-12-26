@@ -53,7 +53,7 @@ Return JSON only.
 export async function extractClause(pageText: string, shop: string, product: string): Promise<Extraction> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error('GEMINI_API_KEY is not configured');
-  const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
   const body = {
     systemInstruction: { parts: [{ text: PROMPT }] },
     contents: [
