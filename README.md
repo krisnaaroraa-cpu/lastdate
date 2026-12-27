@@ -24,6 +24,17 @@ Five tools, a plan-act-observe loop, and one rule the model cannot break: it nev
 4. `verify_quote(page, quote)` is a string match after normalising whitespace, case and unicode quotes. No fuzzy matching. A quote that is not on the page is a failed run, and the agent gets exactly one retry with the failure quoted back to it.
 5. `compute_deadline(delivery, days)` is arithmetic. The date comes from here, never from the model.
 
+### Where the code is
+
+| file | what lives there |
+|---|---|
+| `app/api/run/route.ts` | the agent loop: the plan, the tool calls, the retry after a failed verification, and the NDJSON stream the page renders |
+| `lib/search.ts` | `search_policy`: DuckDuckGo results plus the known-retailer index fallback |
+| `lib/fetchpage.ts` | `fetch_page`: the five fetch tiers and the page-quality gate |
+| `lib/extract.ts` | `extract_clause`: the strict JSON extraction schema |
+| `lib/verify.ts` | `verify_quote`: the character-for-character check, and `compute_deadline` |
+| `app/page.tsx` | the form, the four result states and the trace panel |
+
 ### Three evidence classes, and the card says which
 
 - **sentence**: a clause with a verb that states the condition, naming the days and what they count from. The only class rendered in quotation marks.
